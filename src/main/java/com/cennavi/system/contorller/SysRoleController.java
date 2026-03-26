@@ -7,8 +7,8 @@ import com.cennavi.system.bean.SysRole;
 import com.cennavi.system.common.WebPageResult;
 import com.cennavi.system.common.TokenCache;
 import com.cennavi.system.service.ISysRoleService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -23,7 +23,7 @@ import java.util.Map;
 @Slf4j
 @RestController
 @RequestMapping("/role")
-@Api(tags = "角色模块api")
+@Tag(name = "角色模块 api", description = "role")
 public class SysRoleController extends ResponseUtils {
     @Autowired
     private ISysRoleService sysRoleService;
@@ -34,7 +34,7 @@ public class SysRoleController extends ResponseUtils {
      * @param params
      * @return
      */
-    @ApiOperation(value = "后台管理查询角色")
+    @Operation(summary = "后台管理查询角色")
     @GetMapping("/roles")
     public WebPageResult<SysRole> findRoles(@RequestParam Map<String, Object> params) {
         return sysRoleService.findRoles(params);
@@ -44,7 +44,7 @@ public class SysRoleController extends ResponseUtils {
      * 用户管理查询所有角色
      * @return
      */
-    @ApiOperation(value = "后台管理查询角色")
+    @Operation(summary = "后台管理查询所有角色")
     @GetMapping("/allRoles")
     public ResultObj<List<SysRole>> findAll() {
         List<SysRole> result = sysRoleService.findAll();
@@ -70,7 +70,7 @@ public class SysRoleController extends ResponseUtils {
      *
      * @param id
      */
-    @ApiOperation(value = "后台管理删除角色")
+    @Operation(summary = "后台管理删除角色")
     @DeleteMapping("/deleteRole")
     public ResultObj deleteRole(@RequestParam(value = "id") String id) {
         if (id.equals("1")) {

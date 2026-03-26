@@ -5,10 +5,10 @@ import com.cennavi.core.common.ResultObj;
 import com.cennavi.modules.baseimport.beans.*;
 import com.cennavi.modules.baseimport.service.BaseImportService;
 import com.cennavi.utils.GeomtryUtils;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,7 +24,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Api(tags = {"交警基础数据导入"},value = "baseimport")
+@Tag(name = "交警基础数据导入", description = "baseimport")
 @RestController
 @RequestMapping("/baseImport")
 public class ImportController extends ResponseUtils {
@@ -42,10 +42,10 @@ public class ImportController extends ResponseUtils {
      * 缺点：写大量的 VO 类文件 影响效率
      * 如果不想写大量的类文件。可以参考例子，允许简便写法
      */
-    @ApiOperation(value = "导入area区域表数据")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", required=true, dataType = "Integer", name = "file", value = "文件", example = ""),
-    })
+    @Operation(summary = "导入 area 区域表数据",
+            parameters = {
+                    @Parameter(name = "file", description = "文件", required = true)
+            })
     @PostMapping("/importArea")
     public ResultObj<String> getTrack(@RequestParam(value = "file") MultipartFile file) {
         String res = "";

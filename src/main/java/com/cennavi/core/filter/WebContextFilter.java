@@ -1,8 +1,9 @@
 package com.cennavi.core.filter;
 
-import javax.servlet.*;
-import javax.servlet.annotation.WebFilter;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.*;
+import jakarta.servlet.annotation.WebFilter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 /**
@@ -18,11 +19,24 @@ public class WebContextFilter implements Filter {
     @Override
     public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain filterChain) throws IOException, ServletException {
 
+        HttpServletRequest httpServletRequest = (HttpServletRequest) servletRequest;
         HttpServletResponse httpServletResponse = (HttpServletResponse) servletResponse;
-        httpServletResponse.setHeader("Access-Control-Allow-Origin", "*");
-        httpServletResponse.setHeader("Access-Control-Allow-Methods", "*");
-        //httpServletResponse.setHeader("Access-Control-Allow-Headers", "Authentication");
-        httpServletResponse.setHeader("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
+        
+        // 排除 API 文档相关路径，避免影响 Swagger UI
+        String requestURI = httpServletRequest.getRequestURI();
+        if (requestURI.contains("/v3/api-docs") || requestURI.contains("/swagger-ui") || requestURI.contains("/webjars")) {
+            // 对 API 文档路径，明确禁用压缩
+            httpServletResponse.setHeader("Content-Encoding", "identity");
+            httpServletResponse.setHeader("Content-Type", "application/json;charset=UTF-8");
+            // 允许跨域访问 Swagger UI
+            httpServletResponse.setHeader("Access-Control-Allow-Origin", "*");
+            httpServletResponse.setHeader("Access-Control-Allow-Methods", "*");
+            httpServletResponse.setHeader("Access-Control-Allow-Headers", "*");
+        } else {
+            httpServletResponse.setHeader("Access-Control-Allow-Origin", "*");
+            httpServletResponse.setHeader("Access-Control-Allow-Methods", "*");
+            httpServletResponse.setHeader("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
+        }
 
         filterChain.doFilter(servletRequest, httpServletResponse);
     }

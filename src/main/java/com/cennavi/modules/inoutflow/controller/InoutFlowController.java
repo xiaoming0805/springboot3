@@ -5,10 +5,9 @@ import com.cennavi.core.common.ResultObj;
 import com.cennavi.modules.inoutflow.beans.OdFlow;
 import com.cennavi.modules.inoutflow.service.InoutFlowService;
 import com.cennavi.utils.DateUtils;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +17,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-@Api(tags = {"区域流入流出数据、OD数据"},value = "inoutflow")
+@Tag(name = "区域流入流出数据、OD 数据", description = "inoutflow")
 @RestController
 @RequestMapping("/inoutflow")
 public class InoutFlowController extends ResponseUtils {
@@ -36,8 +35,7 @@ public class InoutFlowController extends ResponseUtils {
      * 缺点：写大量的 VO 类文件 影响效率
      * 如果不想写大量的类文件。可以参考例子，允许简便写法
      */
-    @ApiOperation(value = "生成某天行政区划流入流出数据的接口,项目中需要根据需求作为定时任务")
-    @ApiImplicitParams({})
+    @Operation(summary = "生成某天行政区划流入流出数据的接口，项目中需要根据需求作为定时任务")
     @GetMapping("/calData")
     public ResultObj calData() {
         String date = DateUtils.DateFormatUnit.DATE.getDateStr(DateUtils.addDays(new Date(), -1));
@@ -55,12 +53,12 @@ public class InoutFlowController extends ResponseUtils {
      * 缺点：写大量的 VO 类文件 影响效率
      * 如果不想写大量的类文件。可以参考例子，允许简便写法
      */
-    @ApiOperation(value = "区域OD数据查询")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", required=true, dataType = "String", name = "date", value = "时间", example = "2021-11-06"),
-            @ApiImplicitParam(paramType = "query", required=true,dataType = "String", name = "code", value = "区域编码", example = "130725"),
-            @ApiImplicitParam(paramType = "query", required=true, dataType = "String", name = "odType", value = "类型 1流入、2流出", example = "1")
-    })
+    @Operation(summary = "区域 OD 数据查询",
+            parameters = {
+                    @Parameter(name = "date", description = "时间", required = true),
+                    @Parameter(name = "code", description = "区域编码", required = true),
+                    @Parameter(name = "odType", description = "类型 1 流入、2 流出", required = true)
+            })
     @GetMapping("/getOdFlow")
     public ResultObj<List<OdFlow>> getOdFlow(@RequestParam(value = "date") String date, String code, Integer odType) {
         List<Map<String,Object>> list = inoutFlowService.getFlowOD(odType,code,date);

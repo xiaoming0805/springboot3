@@ -20,7 +20,7 @@
         </encoder>
     </appender>
 
-    <!-- INFO日志，输出到文件 -->
+    <!-- INFO 日志，输出到文件 -->
     <appender name="fileInfoLog" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <!--如果只是想要 Info 级别的日志，只是过滤 info 还是会输出 Error 日志，因为 Error 的级别高，
             所以我们使用下面的策略，可以避免输出 Error 的日志-->
@@ -36,19 +36,16 @@
         </filter>
         <File>${LOG_DIR}/info/${SERVER_NAME}_info.log</File>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-            <FileNamePattern>${LOG_DIR}/info/${SERVER_NAME}.%d{yyyy-MM-dd}.%i.log.zip</FileNamePattern>
-            <timeBasedFileNamingAndTriggeringPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
-                <maxFileSize>100MB</maxFileSize>
-            </timeBasedFileNamingAndTriggeringPolicy>
+            <FileNamePattern>${LOG_DIR}/info/${SERVER_NAME}.%d{yyyy-MM-dd}.log</FileNamePattern>
         </rollingPolicy>
-
-
+    
+    
         <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
             <Pattern>%date{yyyy-MM-dd HH:mm:ss.SSS} %-5level[%thread]%logger{56}.%method\(\):%L -%msg%n</Pattern>
         </encoder>
     </appender>
-
-    <!-- WARN日志，输出到文件 -->
+    
+    <!-- WARN 日志，输出到文件 -->
     <appender name="fileWarnLog" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <!--如果只是想要 Info 级别的日志，只是过滤 info 还是会输出 Error 日志，因为 Error 的级别高，
             所以我们使用下面的策略，可以避免输出 Error 的日志-->
@@ -62,53 +59,44 @@
             <!-- 用于配置不符合过滤条件的操作 -->
             <onMismatch>DENY</onMismatch>
         </filter>
-
+    
         <File>${LOG_DIR}/warn/${SERVER_NAME}_warn.log</File>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-            <FileNamePattern>${LOG_DIR}/warn/${SERVER_NAME}.%d{yyyy-MM-dd}.%i.log.zip</FileNamePattern>
-            <timeBasedFileNamingAndTriggeringPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
-                <maxFileSize>100MB</maxFileSize>
-            </timeBasedFileNamingAndTriggeringPolicy>
+            <FileNamePattern>${LOG_DIR}/warn/${SERVER_NAME}.%d{yyyy-MM-dd}.log</FileNamePattern>
         </rollingPolicy>
-
-
-
+    
+    
+    
         <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
             <Pattern>%date{yyyy-MM-dd HH:mm:ss.SSS} %-5level[%thread]%logger{56}.%method\(\):%L -%msg%n</Pattern>
         </encoder>
     </appender>
-
-    <!-- ERROR日志，输出到文件 -->
+    
+    <!-- ERROR 日志，输出到文件 -->
     <appender name="fileErrorLog" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
             <level>ERROR</level>
         </filter>
-
+    
         <File>${LOG_DIR}/error/${SERVER_NAME}_error.log</File>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-            <FileNamePattern>${LOG_DIR}/error/${SERVER_NAME}.%d{yyyy-MM-dd}.%i.log.zip</FileNamePattern>
-            <timeBasedFileNamingAndTriggeringPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
-                <maxFileSize>30MB</maxFileSize>
-            </timeBasedFileNamingAndTriggeringPolicy>
+            <FileNamePattern>${LOG_DIR}/error/${SERVER_NAME}.%d{yyyy-MM-dd}.log</FileNamePattern>
         </rollingPolicy>
-
+    
         <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
             <Pattern>%date{yyyy-MM-dd HH:mm:ss.SSS} %-5level[%thread]%logger{56}.%method\(\):%L -%msg%n</Pattern>
         </encoder>
     </appender>
-
-    <!-- ERROR日志，输出到文件 -->
+    
+    <!-- ERROR 日志，输出到文件 -->
     <appender name="fileDebugLog" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
             <level>DEBUG</level>
         </filter>
-
+    
         <File>${LOG_DIR}/debug/${SERVER_NAME}_debug.log</File>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-            <FileNamePattern>${LOG_DIR}/debug/${SERVER_NAME}.%d{yyyy-MM-dd}.%i.log.zip</FileNamePattern>
-            <timeBasedFileNamingAndTriggeringPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
-                <maxFileSize>50MB</maxFileSize>
-            </timeBasedFileNamingAndTriggeringPolicy>
+            <FileNamePattern>${LOG_DIR}/debug/${SERVER_NAME}.%d{yyyy-MM-dd}.log</FileNamePattern>
         </rollingPolicy>
 
         <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">

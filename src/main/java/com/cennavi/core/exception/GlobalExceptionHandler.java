@@ -4,10 +4,14 @@ package com.cennavi.core.exception;
 import com.cennavi.core.common.ResponseUtils;
 import com.cennavi.core.common.ResultObj;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
@@ -15,7 +19,22 @@ import java.util.Map;
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
-    @ExceptionHandler(Exception.class)
+    
+    /**
+     * 处理静态资源找不到的异常（如 favicon.ico）
+     */
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @ExceptionHandler(NoResourceFoundException.class)
+    public void handleNoResourceFoundException(NoResourceFoundException e, HttpServletRequest request) {
+        // 对于 favicon.ico 等静态资源找不到的情况，直接返回 204 No Content
+        if (e.getResourcePath() != null && e.getResourcePath().contains("favicon.ico")) {
+            log.debug("favicon.ico 未找到，已忽略请求：{}", e.getResourcePath());
+        } else {
+            log.warn("静态资源未找到：{} url = {}", e.getResourcePath(), getRequestUrl(request));
+        }
+    }
+    
+    @ExceptionHandler(value = Exception.class)
     public ResultObj handler(HttpServletRequest request, Exception e) {
         if (e instanceof AuthException) {
             AuthException authException = (AuthException) e;

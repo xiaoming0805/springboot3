@@ -3,16 +3,15 @@ package com.cennavi.modules.loginrsa.controller;
 import com.cennavi.core.common.ResponseUtils;
 import com.cennavi.core.common.ResultObj;
 import com.cennavi.modules.loginrsa.service.LoginService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-@Api(tags = {"用户登录RSA非对称加密"},value = "login")
+@Tag(name = "用户登录 RSA 非对称加密", description = "login")
 @RestController
 @RequestMapping("/login")
 public class LoginController extends ResponseUtils {
@@ -30,11 +29,11 @@ public class LoginController extends ResponseUtils {
      * 缺点：写大量的 VO 类文件 影响效率
      * 如果不想写大量的类文件。可以参考例子，允许简便写法
      */
-    @ApiOperation(value = "用户登录接口")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", required=true, dataType = "String", name = "username", value = "用户名", example = "阎长虹"),
-            @ApiImplicitParam(paramType = "query", required=true,dataType = "String", name = "password", value = "使用RSA公钥加密后的密码", example = "2021-12-23 14:33:27"),
-    })
+    @Operation(summary = "用户登录接口",
+            parameters = {
+                    @Parameter(name = "username", description = "用户名", required = true),
+                    @Parameter(name = "password", description = "使用 RSA 公钥加密后的密码", required = true)
+            })
     @GetMapping("/useLogin")
     /**
      * 前端用crypto-js进行加密，

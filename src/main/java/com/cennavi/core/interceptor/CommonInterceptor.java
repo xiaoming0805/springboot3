@@ -4,17 +4,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.ModelAndView;
-import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+import org.springframework.web.servlet.HandlerInterceptor;
 
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * Created by sunpengyan on 2017/7/19.
  */
 @Component
-public class CommonInterceptor extends HandlerInterceptorAdapter {
+public class CommonInterceptor implements HandlerInterceptor {
     private static final Logger logger = LoggerFactory.getLogger(CommonInterceptor.class);
 
 //    @Autowired
@@ -30,7 +30,8 @@ public class CommonInterceptor extends HandlerInterceptorAdapter {
      */
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         response.setCharacterEncoding("UTF-8");
-        response.setContentType("text/html;charset=utf-8");
+        // 注释掉统一的 Content-Type 设置，让 Spring Boot 根据返回数据类型自动设置
+        // response.setContentType("text/html;charset=utf-8");
 
         String contextPath = request.getContextPath();
         String requrestURI = request.getRequestURI();

@@ -10,8 +10,8 @@ import com.cennavi.system.common.TokenCache;
 import com.cennavi.system.common.WebPageResult;
 import com.cennavi.system.service.ISysMenuService;
 import com.vividsolutions.jts.util.CollectionUtil;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import net.sf.json.JSONArray;
 import net.sf.json.JSONObject;
@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
  * @author 作者 owen E-mail: 624191343@qq.com
  */
 @RestController
-@Api(tags = "菜单模块api")
+@Tag(name = "菜单模块 api", description = "menus")
 @Slf4j
 @RequestMapping("/menus")
 public class SysMenuController extends ResponseUtils {
@@ -63,14 +63,14 @@ public class SysMenuController extends ResponseUtils {
      *
      * @param id
      */
-    @ApiOperation(value = "删除菜单")
+    @Operation(summary = "删除菜单")
     @DeleteMapping("/deleteMenu")
     public ResultObj delete(@RequestParam String id) {
         menuService.removeById(id);
         return success();
     }
 
-    @ApiOperation(value = "根据roleId获取对应的菜单")
+    @Operation(summary = "根据 roleId 获取对应的菜单")
     @GetMapping("/menusTree")
     public List<Map<String, Object>> findMenusByRoleId(@RequestParam(value = "roleId") String roleId) {
         Set<String> roleIds = new HashSet<>();
@@ -114,21 +114,21 @@ public class SysMenuController extends ResponseUtils {
     /**
      * 给角色分配菜单
      */
-    @ApiOperation(value = "角色分配菜单")
+    @Operation(summary = "角色分配菜单")
     @PostMapping("/granted")
     public ResultObj setMenuToRole(@RequestBody SysMenu sysMenu) {
         menuService.setMenuToRole(sysMenu.getRoleId(), sysMenu.getMenuIds());
         return success();
     }
 
-    @ApiOperation(value = "查询所有菜单")
+    @Operation(summary = "查询所有菜单")
     @GetMapping("/findAlls")
     public WebPageResult<SysMenu> findAlls() {
         List<SysMenu> list = menuService.findAll();
         return WebPageResult.<SysMenu>builder().data(list).code(0).count((long) list.size()).build();
     }
 
-    @ApiOperation(value = "获取菜单以及顶级菜单")
+    @Operation(summary = "获取菜单以及顶级菜单")
     @GetMapping("/findOnes")
     public WebPageResult<SysMenu> findOnes() {
         List<SysMenu> list = menuService.findOnes();
@@ -141,7 +141,7 @@ public class SysMenuController extends ResponseUtils {
      * @param menu
      * @return
      */
-    @ApiOperation(value = "新增菜单")
+    @Operation(summary = "新增菜单")
     @PostMapping("saveOrUpdate")
     public ResultObj saveOrUpdate(@RequestBody SysMenu menu,@RequestParam(value = "tenantId") String tenantId) {
         menu.setTenant_id(tenantId);
@@ -155,7 +155,7 @@ public class SysMenuController extends ResponseUtils {
      * @return
      */
     @GetMapping("/current")
-    @ApiOperation(value = "查询当前用户菜单")
+    @Operation(summary = "查询当前用户菜单")
     public List<SysMenu> findMyMenu(String token) {
         String user = tokenCache.getToken(token);
         JSONObject object=JSONObject.fromObject(user);

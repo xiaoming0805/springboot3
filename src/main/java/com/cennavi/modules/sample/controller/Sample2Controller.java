@@ -5,10 +5,9 @@ import com.cennavi.core.common.ResultObj;
 import com.cennavi.modules.sample.beans.SampleBean;
 import com.cennavi.modules.sample.beans.vo.ListCensusVO;
 import com.cennavi.modules.sample.service.SampleService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import net.sf.json.JSON;
 import net.sf.json.JSONArray;
 import org.slf4j.Logger;
@@ -19,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-@Api(tags = {"Demo示例2"},value = "sample2")
+@Tag(name = "Demo 示例 2", description = "sample2")
 @RestController
 @RequestMapping("/sample2")
 public class Sample2Controller extends ResponseUtils {
@@ -32,10 +31,10 @@ public class Sample2Controller extends ResponseUtils {
      * 多用于单表查询，api文档中可以直接直接返回bean类中的注释说明
      * 适合使用脚手架封装的basedao 操作数据库
      */
-    @ApiOperation(value = "单表查询接口_01")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", dataType = "Integer", name = "name", value = "姓名", example = "张三")
-    })
+    @Operation(summary = "单表查询接口_01",
+            parameters = {
+                    @Parameter(name = "name", description = "姓名")
+            })
     @GetMapping("/listSampleByName")
     public ResultObj listSampleByName(@RequestParam(value = "name") String name) {
         List<SampleBean> list = sampleService.listByName(name);
@@ -51,10 +50,10 @@ public class Sample2Controller extends ResponseUtils {
      * 缺点：写大量的 VO 类文件 影响效率
      * 如果不想写大量的类文件。可以参考例子，允许简便写法
      */
-    @ApiOperation(value = "统计类查询接口_02")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", dataType = "Integer", name = "name", value = "姓名", example = "张三")
-    })
+    @Operation(summary = "统计类查询接口_02",
+            parameters = {
+                    @Parameter(name = "name", description = "姓名")
+            })
     @GetMapping("/listCensus")
     public ResultObj<List<ListCensusVO>> listCensus(@RequestParam(value = "name") String name) {
         List<Map<String, Object>> list = sampleService.listCensus();
@@ -68,10 +67,10 @@ public class Sample2Controller extends ResponseUtils {
      * 在@ApiOperation 注解中加入 notes 属性 把字段说明写进去
      * 缺点：api文件不友好
      */
-    @ApiOperation(value = "统计类查询接口_03", notes = "[{\"myid\":\"asdad\",\"myname\":\"张三\"}]")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", dataType = "Integer", name = "name", value = "姓名", example = "张三")
-    })
+    @Operation(summary = "统计类查询接口_03", description = "[{\"myid\":\"asdad\",\"myname\":\"张三\"}]",
+            parameters = {
+                    @Parameter(name = "name", description = "姓名")
+            })
     @GetMapping("/listCensusEasy")
     public ResultObj listCensusEasy(@RequestParam(value = "name") String name) {
         List<Map<String, Object>> list = sampleService.listCensus();
@@ -86,12 +85,12 @@ public class Sample2Controller extends ResponseUtils {
      * @ApiImplicitParams required字段标识字段是否必传
      * return success() 表示处理 void 方法默认成功 如果失败会自动调用error() 方法
      */
-    @ApiOperation(value = "保存_01")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", dataType = "String", name = "name", value = "姓名", example = "张三", required = true),
-            @ApiImplicitParam(paramType = "query", dataType = "Integer", name = "age", value = " 年龄", example = "20", required = true),
-            @ApiImplicitParam(paramType = "query", dataType = "String", name = "code", value = "编码", example = "zhangs")
-    })
+    @Operation(summary = "保存_01",
+            parameters = {
+                    @Parameter(name = "name", description = "姓名", required = true),
+                    @Parameter(name = "age", description = "年龄", required = true),
+                    @Parameter(name = "code", description = "编码")
+            })
     @PostMapping("/save")
     public ResultObj save(@RequestParam(value = "name", required = true) String name,
                           @RequestParam(value = "age", required = true) Integer age,
@@ -100,7 +99,7 @@ public class Sample2Controller extends ResponseUtils {
         return success();
     }
 
-    @ApiOperation(value = "保存_02")
+    @Operation(summary = "保存_02")
     @PostMapping("/save1")
     public ResultObj save1(SampleBean bean) {
         sampleService.save(bean);

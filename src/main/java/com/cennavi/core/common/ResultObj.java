@@ -1,6 +1,6 @@
 package com.cennavi.core.common;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
  * 封装返回值类
@@ -8,11 +8,11 @@ import io.swagger.annotations.ApiModelProperty;
 public class ResultObj<T> {
     public static final int SUCCESS = 200;
     public static final int FAUlT = 500;
-    @ApiModelProperty(value = "错误码", example = "200")
+    @Schema(description = "错误码", example = "200")
     private int code;
-    @ApiModelProperty("提示信息")
+    @Schema(description = "提示信息")
     private String message;
-    @ApiModelProperty("数据")
+    @Schema(description = "数据")
     private T data;
 
     public ResultObj() {

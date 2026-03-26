@@ -1,14 +1,13 @@
 package com.cennavi.modules.sample.beans.vo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-@ApiModel("test类")
+@Schema(description = "test 类")
 @Data//不用写get set 方法。
 public class ListCensusVO {
-    @ApiModelProperty(value = "id",example = "主键")
+    @Schema(description = "id", example = "主键")
     private String myid;
-    @ApiModelProperty(value = "别名",example = "别名")
+    @Schema(description = "别名", example = "别名")
     private String myname;
 }

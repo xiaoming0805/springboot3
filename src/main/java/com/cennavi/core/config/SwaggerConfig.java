@@ -1,78 +1,73 @@
 package com.cennavi.core.config;
 
-import com.github.xiaoymin.knife4j.spring.annotations.EnableSwaggerBootstrapUi;
-import com.google.common.collect.Lists;
-import org.springframework.beans.factory.annotation.Autowired;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Contact;
+import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.info.License;
+import io.swagger.v3.oas.models.security.SecurityScheme;
+import io.swagger.v3.oas.models.servers.Server;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.bind.annotation.RequestMethod;
-import springfox.documentation.builders.*;
-import springfox.documentation.schema.ModelRef;
-import springfox.documentation.service.ApiInfo;
-import springfox.documentation.service.Contact;
-import springfox.documentation.service.Parameter;
-import springfox.documentation.service.ResponseMessage;
-import springfox.documentation.spi.DocumentationType;
-import springfox.documentation.spring.web.plugins.Docket;
-import springfox.documentation.swagger2.annotations.EnableSwagger2;
+import org.springdoc.core.models.GroupedOpenApi;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
+import jakarta.annotation.PostConstruct;
 import java.util.List;
 
 @Configuration
-@EnableSwagger2
-@EnableSwaggerBootstrapUi
-public class SwaggerConfig {
-    @Value("${swagger.title}")
+public class SwaggerConfig implements WebMvcConfigurer {
+    private static final Logger logger = LoggerFactory.getLogger(SwaggerConfig.class);
+    
+    @Value("${server.servlet.context-path:}")
+    private String contextPath;
+    
+    @Value("${swagger.title:API 文档}")
     private String title;
-    @Value("${swagger.version}")
+    
+    @Value("${swagger.version:1.0.0}")
     private String version;
-    @Value("${swagger.author}")
+    
+    @Value("${swagger.author:}")
     private String author;
-    @Value("${swagger.email}")
+    
+    @Value("${swagger.email:}")
     private String email;
-    @Value("${swagger.enable}")
-    private boolean enableSwagger;
-    @Bean
-    public Docket customDocket() {
-        ParameterBuilder parameterBuilder = new ParameterBuilder();
-        List<Parameter> parameters = Lists.newArrayList();
-        parameterBuilder.name("token").description("token令牌").modelRef(new ModelRef("String"))
-                //.parameterType("header")
-                .parameterType("query")
-                .required(false).build();
-        parameters.add(parameterBuilder.build());
-        // 添加全局响应状态码
-        List<ResponseMessage> responseMessageList = new ArrayList<>();
-        responseMessageList.add(new ResponseMessageBuilder().code(200).message("Http请求成功状态码，Http状态码不用于与业务相关，无论对错均为200，除非出现网络状况，或者服务器无响应").responseModel(new ModelRef("ApiError")).build());
-        responseMessageList.add(new ResponseMessageBuilder().code(500).message("{\"code\":500,\"message\":\"服务器内部错误\",\"data\":null}").responseModel(new ModelRef("ApiError")).build());
-        responseMessageList.add(new ResponseMessageBuilder().code(1000).message("{\"code\":1000,\"message\":\"token缺失或错误\",\"data\":null}").responseModel(new ModelRef("ApiError")).build());
-        return new Docket(DocumentationType.SWAGGER_2)
-                // 添加全局响应状态码
-                .globalResponseMessage(RequestMethod.GET, responseMessageList)
-                .globalResponseMessage(RequestMethod.POST, responseMessageList)
-                .apiInfo(apiInfo())
-                .groupName("V1.0.0版本")
-                .enable(enableSwagger)
-                .useDefaultResponseMessages(false)
-                .select()
-                .apis(RequestHandlerSelectors.basePackage("com.cennavi.modules"))// 扫描controller的范围
-                .paths(PathSelectors.any())
-                .build().globalOperationParameters(parameters);
+    
+    public SwaggerConfig() {
+        logger.info("===== SpringDoc OpenAPI Config 初始化 =====");
     }
-    public ApiInfo apiInfo()  {
-        try {
-            title=new String(title.getBytes("iso-8859-1"));
-        } catch (UnsupportedEncodingException e) {
-            e.printStackTrace();
-        }
-        return new ApiInfoBuilder()
-                .title(title)
-                .version(version)
-                .contact(new Contact(author, null, email))
-                .description(title+"接口文档")
+    
+    @PostConstruct
+    public void init() {
+        logger.info("===== Context Path: {} =====", contextPath);
+    }
+    
+    @Bean
+    public OpenAPI customOpenAPI() {
+        logger.info("===== 创建 OpenAPI Bean =====");
+        String serverUrl = contextPath.startsWith("/") ? contextPath : "/" + contextPath;
+        return new OpenAPI()
+                .info(new Info()
+                        .title(title)
+                        .version(version)
+                        .contact(new Contact().name(author).email(email))
+                        .description(title + "接口文档")
+                        .license(new License().name("Apache 2.0").url("https://www.apache.org/licenses/LICENSE-2.0")))
+                .addServersItem(new Server().url(serverUrl).description("当前服务"))
+                .schemaRequirement("token", new SecurityScheme()
+                        .type(SecurityScheme.Type.APIKEY)
+                        .name("token")
+                        .in(SecurityScheme.In.QUERY));
+    }
+    
+    @Bean
+    public GroupedOpenApi allApi() {
+        return GroupedOpenApi.builder()
+                .group("all")
+                .pathsToMatch("/**")
                 .build();
     }
 }

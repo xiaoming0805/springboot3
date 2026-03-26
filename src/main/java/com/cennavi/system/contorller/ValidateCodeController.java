@@ -15,7 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.Assert;
 import org.springframework.web.bind.annotation.*;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
@@ -38,8 +38,12 @@ public class ValidateCodeController extends ResponseUtils{
     @GetMapping("/code")
     public void createCode(@RequestParam(value = "deviceId")  String deviceId, HttpServletResponse response) throws Exception {
         Assert.notNull(deviceId, "机器码不能为空");
-        // 设置请求头为输出图片类型
-        CaptchaUtil.setHeader(response);
+        // 设置请求头为输出图片类型 - Spring Boot 4.x 使用 jakarta.servlet
+        // CaptchaUtil.setHeader(response); // 暂时注释，需要更新验证码库或手动设置 header
+        response.setContentType("image/gif");
+        response.setHeader("Pragma", "no-cache");
+        response.setHeader("Cache-Control", "no-cache");
+        response.setDateHeader("Expires", 0);
         // 三个参数分别为宽、高、位数
         GifCaptcha gifCaptcha = new GifCaptcha(100, 35, 4);
         // 设置类型：字母数字混合

@@ -7,7 +7,11 @@ import com.cennavi.modules.sample.beans.SampleBean;
 import com.cennavi.modules.sample.service.SampleService;
 
 import com.cennavi.utils.ExcelUtil;
-import io.swagger.annotations.*;
+import com.cennavi.utils.RedisUtil;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.apache.commons.io.FileUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -17,14 +21,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-@Api(tags = "Demo示例")
+@Tag(name = "Demo 示例", description = "sample")
 @RestController
 @RequestMapping("/sample")
 public class SampleController extends ResponseUtils {
@@ -32,14 +36,18 @@ public class SampleController extends ResponseUtils {
     @Autowired
     private SampleService sampleService;
 
-    @ApiOperation(value = "查询模板样例_(返回bean,使用bean中的注释)")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "name", value = "姓名", required = true)
-    })
-    @PostMapping("/listSampleByName")
+    @Autowired
+    private RedisUtil redisUtil;
+
+    @Operation(summary = "查询模板样例_(返回 bean，使用 bean 中的注释)",
+            parameters = {
+                    @Parameter(name = "name", description = "姓名", required = true)
+            })
+    @GetMapping("/listSampleByName")
     public ResultObj<List<SampleBean>> listSampleByName(@RequestParam(value = "name") String name) {
         /*List<Map<String, Object>> list = sampleService.listByName(name);
         List<SampleBean> json = toBean(list, SampleBean.class);*/
+        System.out.println(redisUtil.get("district_350002020000000000100009"));
         List<SampleBean> list = sampleService.listByName(name);
         return success(list);
     }
@@ -56,11 +64,11 @@ public class SampleController extends ResponseUtils {
         return JsonUtil.toJSONString(success(list));
     }*/
 
-    @ApiOperation(value = "查询模板样例1_(返回map,需要单独写返回说明放在notes中)",
-            notes = "返回值说明：{code:code, name:名称, age:年龄}")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "name", value = "姓名", required = true)
-    })
+    @Operation(summary = "查询模板样例 1_(返回 map，需要单独写返回说明放在 notes 中)",
+            description = "返回值说明：{code:code, name:名称，age:年龄}",
+            parameters = {
+                    @Parameter(name = "name", description = "姓名", required = true)
+            })
     @GetMapping("/listSampleByName1")
     public ResultObj listSampleByName1(@RequestParam(value = "name",required = false) String name) {
         List<Map<String, Object>> list = sampleService.listByName1(name);
@@ -69,13 +77,13 @@ public class SampleController extends ResponseUtils {
     }
 
 
-    @ApiOperation(value = "分页查询模板样例_(返回map,需要单独写返回说明放在notes中)",
-            notes = "返回值说明：{code:code, name:名称, age:年龄}")
-    @ApiImplicitParams({//请求参数说明
-            @ApiImplicitParam(name = "name", value = "姓名"),
-            @ApiImplicitParam(name = "pageNum", value = "页码"),
-            @ApiImplicitParam(name = "pageSize", value = "每页的数量，limit")
-    })
+    @Operation(summary = "分页查询模板样例_(返回 map，需要单独写返回说明放在 notes 中)",
+            description = "返回值说明：{code:code, name:名称，age:年龄}",
+            parameters = {
+                    @Parameter(name = "name", description = "姓名"),
+                    @Parameter(name = "pageNum", description = "页码"),
+                    @Parameter(name = "pageSize", description = "每页的数量，limit")
+            })
     @PostMapping("/findByPage")
     public ResultObj findByPage(@RequestParam(value = "name",required = false) String name,
                                 @RequestParam(value = "pageNum",required = false,defaultValue = "1") int pageNum,
@@ -85,8 +93,8 @@ public class SampleController extends ResponseUtils {
     }
 
 
-    @ApiOperation(value = "分页查询模板样例2_(返回map,需要单独写返回说明放在notes中)",
-            notes = "返回值说明：{code:code, name:名称, age:年龄}")
+    @Operation(summary = "分页查询模板样例 2_(返回 map，需要单独写返回说明放在 notes 中)",
+            description = "返回值说明：{code:code, name:名称，age:年龄}")
     @PostMapping("/findByPage2")
     public ResultObj findByPage2(@RequestParam(value = "name",required = false) String name,
                                 @RequestParam(value = "pageNum",required = false,defaultValue = "1") int pageNum,
@@ -96,7 +104,7 @@ public class SampleController extends ResponseUtils {
     }
 
     //SampleBean实体中已经加了Swagger注解
-    @ApiOperation(value = "保存模板样例")
+    @Operation(summary = "保存模板样例")
     @PostMapping("/save")
     public ResultObj save(SampleBean bean) {
         if(bean.getId()==null) {
@@ -106,7 +114,7 @@ public class SampleController extends ResponseUtils {
         return success();
     }
 
-    @ApiOperation(value = "修改模板样例")
+    @Operation(summary = "修改模板样例")
     @PostMapping("/update")
     public ResultObj update(SampleBean bean) {
         SampleBean sa = sampleService.findById(bean.getId());
@@ -119,7 +127,7 @@ public class SampleController extends ResponseUtils {
         return success();
     }
 
-    @ApiOperation(value = "删除模板样例")
+    @Operation(summary = "删除模板样例")
     @PostMapping("/delete")
     public ResultObj update(@RequestParam String id) {
         sampleService.delete(id);
@@ -127,8 +135,10 @@ public class SampleController extends ResponseUtils {
     }
 
 
-    @ApiImplicitParam(name = "file", value = "文件", dataType = "file", required = true)
-    @ApiOperation(value = "导入simple文本数据样例",notes = "名称,code")
+    @Operation(summary = "导入 simple 文本数据样例", description = "名称，code",
+            parameters = {
+                    @Parameter(name = "file", description = "文件", required = true)
+            })
     @PostMapping("/import")
     public ResultObj importArea(@RequestParam(value = "file") MultipartFile file) throws IOException {
         InputStream in = file.getInputStream();
@@ -152,8 +162,10 @@ public class SampleController extends ResponseUtils {
         return success();
     }
 
-    @ApiImplicitParam(name = "file", value = "文件", dataType = "file", required = true)
-    @ApiOperation(value = "导入excel数据样例")
+    @Operation(summary = "导入 excel 数据样例",
+            parameters = {
+                    @Parameter(name = "file", description = "文件", required = true)
+            })
     @PostMapping("/importExcel")
     public ResultObj importExcel(@RequestParam(value = "file") MultipartFile file) throws IOException {
         String filename=file.getOriginalFilename();
@@ -165,7 +177,7 @@ public class SampleController extends ResponseUtils {
     }
 
 
-    @ApiOperation(value = "导出excel样例")
+    @Operation(summary = "导出 excel 样例")
     //@PostMapping("/exportExcel")
     @GetMapping("/exportExcel")
     public void exportExcel(HttpServletResponse response) throws IOException {

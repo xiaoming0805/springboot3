@@ -10,10 +10,9 @@ import com.cennavi.system.common.WebPageResult;
 import com.cennavi.system.service.ISysUserService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.util.JSONPObject;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import net.sf.json.JSONObject;
 import org.apache.commons.collections.MapUtils;
@@ -24,7 +23,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +36,7 @@ import java.util.Set;
  */
 @Slf4j
 @RestController
-@Api(tags = "用户模块api")
+@Tag(name = "用户模块 api", description = "users")
 @RequestMapping("/users")
 public class SysUserController extends ResponseUtils {
     @Autowired
@@ -60,7 +59,7 @@ public class SysUserController extends ResponseUtils {
      *
      * @return
      */
-    @ApiOperation(value = "根据access_token当前登录用户")
+    @Operation(summary = "根据 access_token 当前登录用户")
     @GetMapping("/current")
     public ResultObj getLoginAppUser(String token) {
         String user = tokenCache.getToken(token);
@@ -153,7 +152,7 @@ public class SysUserController extends ResponseUtils {
      * @param params
      * @return
      */
-    @ApiOperation(value = "用户查询列表")
+    @Operation(summary = "用户查询列表")
     @GetMapping("/getUserList")
     public WebPageResult<SysUser> findUsers(@RequestParam Map<String, Object> params) {
         return appUserService.findUsers(params);
@@ -165,12 +164,12 @@ public class SysUserController extends ResponseUtils {
      * @param params
      * @return
      */
-    @ApiOperation(value = "修改用户状态")
+    @Operation(summary = "修改用户状态",
+            parameters = {
+                    @Parameter(name = "id", description = "用户 id", required = true),
+                    @Parameter(name = "enabled", description = "是否启用", required = true)
+            })
     @GetMapping("/updateEnabled")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "id", value = "用户id", required = true, dataType = "Integer"),
-            @ApiImplicitParam(name = "enabled", value = "是否启用", required = true, dataType = "Boolean")
-    })
     public ResultObj updateEnabled(@RequestParam Map<String, Object> params) {
         String id = MapUtils.getString(params, "id");
         if (checkAdmin(id)) {

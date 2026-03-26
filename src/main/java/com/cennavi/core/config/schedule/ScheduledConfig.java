@@ -12,6 +12,7 @@ import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
 
+import java.time.Instant;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
@@ -45,7 +46,7 @@ public class ScheduledConfig implements SchedulingConfigurer {
             taskRegistrar.addTriggerTask(((Runnable) task),
                     triggerContext -> {
                         String cronExpression = cronRepository.findByCronKey(springScheduledCron.getCron_key()).getCron_expression();
-                        return new CronTrigger(cronExpression).nextExecutionTime(triggerContext);
+                        return Instant.ofEpochMilli(new CronTrigger(cronExpression).nextExecutionTime(triggerContext).getTime());
                     }
             );
         }
