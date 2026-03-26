@@ -1,0 +1,56 @@
+#-------------------------------基础配置属性，@Value("${属性名}")--------------------------------------
+# 定时任务开关
+job:
+  is-excute: false
+
+# swagger 开关
+swagger:
+  enable: true
+
+# postgresql
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    jdbc-url: jdbc:postgresql://192.168.154.29:21191/service_template?useUnicode=true&characterEncoding=utf-8&autoReconnect=true&rewriteBatchedStatements=true&useSSL=false
+    username: postgres
+    password: Cennavi_@2020
+
+  # redis
+  redis:
+    host: 10.130.19.14
+    port: 7379
+    database: 0
+    password: Superman@2019
+    lettuce:
+      pool:
+        max-active: 8
+        max-wait: -1ms
+        max-idle: 500
+        min-idle: 0
+    timeout: 5000ms
+
+  # system logs
+  audit-log:
+    enabled: true
+    log-type: db
+
+# system logs es
+  elasticsearch:
+    rest:
+      uris: 192.168.154.31:9200
+      username: elastic
+      password: 83399296
+  indices:
+    show: sys-log-*,mysql-slowlog-*,sys_user,point-log-*,audit-log-*
+
+#-------------------------------基础配置属性属性 end--------------------------------------
+
+
+#-------------------------------业务配置属性，@Value("${属性名}")-----------------------
+# 路径规划
+drivingUrl: http://124.204.76.215:21009/route/v1/driving
+
+# 历史轨迹优化，key 需要根据项目自行申请
+trackOpUrl: https://minedata.cn/service/lbs/track/v1/history?key=a16f4a50c820446486f6be07adc235da
+
+#-------------------------------业务配置属性 end-----------------------------------------

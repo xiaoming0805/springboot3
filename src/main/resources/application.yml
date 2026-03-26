@@ -1,0 +1,49 @@
+server:
+  servlet:
+    context-path: /service_template2
+  port: 8881
+  tomcat:
+    max-connections: 200
+    uri-encoding: UTF-8
+  # 禁用响应压缩，避免 API 文档返回乱码
+  compression:
+    enabled: false
+    min-response-size: 0
+
+spring:
+  profiles:
+    active: dev
+  main:
+    allow-bean-definition-overriding: true
+  mvc:
+    favicon:
+      enabled: false
+  servlet:
+    multipart:
+      max-file-size: -1
+      max-request-size: -1
+  messages:
+    encoding: UTF-8
+
+# 接口文档配置
+swagger:
+  title: 后端脚手架工程文档
+  version: 1.0.0
+  author: dcc
+  email: dcc@com.cn
+
+# SpringDoc OpenAPI 配置
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  cache:
+    disabled: true
+  writer-with-default-pretty-printer: true
+  default-produces-media-type: application/json
+  swagger-ui:
+    oauth:
+      use-pkce-with-authorization-code-grant: false
+    validator: none
+    enabled: true
+    path: /swagger-ui/index.html
